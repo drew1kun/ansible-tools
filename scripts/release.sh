@@ -151,20 +151,6 @@ tar -Oxzf "${release_dir}/${artifact}.tar.gz" MANIFEST.json \
 # Remove temporary worktree:
 git worktree remove "${release_dir}/source"
 
-# Store collection signature in Git:
-mkdir -p signatures
-
-cp "${release_dir}/${artifact}.asc" \
-    "signatures/${artifact}.asc"
-
-git add "signatures/${artifact}.asc"
-git commit -S -m "Add collection signature for v${release_tag}"
-
-# Synchronize dev with main:
-git checkout dev
-git merge --ff-only main
-git checkout main
-
 # Display release summary:
 echo
 echo "========== RELEASE SUMMARY =========="
