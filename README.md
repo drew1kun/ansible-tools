@@ -36,7 +36,9 @@ Ensure `~/.local/bin` is in your `PATH`.
 
 Configure Git with an OpenPGP signing key and authenticate GitHub CLI.
 
-Create an executable `~/.config/ansible/galaxy-token-client` with mode 700.
+Create an executable `~/.config/ansible/galaxy-token-client`.
+Use mode 700 for standalone private clients or symlink to the
+repository-managed client described below.
 It must print only the Galaxy API token on one line and exit nonzero on
 failure. Send prompts to the terminal and diagnostics to stderr.
 For KeePassXC, use a dedicated entry separate from the Ansible Vault password.
@@ -59,6 +61,37 @@ url = https://galaxy.ansible.com/
 ```
 
 Do not store API tokens in `ansible.cfg`.
+
+## Optional KeePassXC clients
+
+Use Python 3.9+, `keepassxc-cli` and `ykman`. Both clients prompt on the
+terminal and require exactly one connected YubiKey with challenge-response
+configured for the database. They refuse to print credentials to a terminal.
+All Vault IDs use the single configured Vault entry.
+
+From a reviewed checkout, create the local config once:
+
+```bash
+mkdir -p ~/.config/ansible
+chmod 700 ~/.config/ansible
+(umask 077 && set -C && cat examples/keepassxc.ini.example > ~/.config/ansible/keepassxc.ini)
+```
+
+Edit the paths, slot and entries. Keep the config user-owned with mode 600.
+Keep secrets in KeePassXC. Each selected attribute must contain a single line.
+Use distinct entries for Galaxy and Vault.
+
+Back up existing clients before installing. These commands refuse to replace files:
+
+```bash
+ln -s "$PWD/scripts/vault-pass-client" ~/.config/ansible/vault-pass-client
+ln -s "$PWD/scripts/galaxy-token-client" ~/.config/ansible/galaxy-token-client
+```
+
+The links run code from this checkout. Review changes before updating it.
+Use `vault_password_file = ~/.config/ansible/vault-pass-client` under
+`[defaults]` in Ansible configuration. Test with `ansible-collection-release
+--check-auth` and decrypt a known Vault file with output redirected to /dev/null.
 
 ## Usage
 
@@ -114,6 +147,7 @@ unsafe archive entries and missing README files.
 ```bash
 bash -n scripts/release.sh
 python3 tests/test_validator.py
+python3 tests/test_keepassxc.py
 ```
 
 ## Failure recovery

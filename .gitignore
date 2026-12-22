@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+keepassxc.ini
+*.kdbx
+*.key
+*.keyx

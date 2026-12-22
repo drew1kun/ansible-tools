@@ -1,0 +1,6 @@
+#!/usr/bin/env python3
+from pathlib import Path
+from runpy import run_path
+
+helper = Path(__file__).resolve().parents[1] / "lib" / "keepassxc.py"
+run_path(str(helper))["main"]("vault")

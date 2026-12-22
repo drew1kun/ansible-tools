@@ -1,0 +1,12 @@
+[keepassxc]
+database = ~/private/example.kdbx
+key_file = ~/private/example.key
+yubikey_slot = 2
+
+[vault]
+entry = Automation/Vault
+attribute = Password
+
+[galaxy]
+entry = Automation/Galaxy
+attribute = Password
