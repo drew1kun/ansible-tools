@@ -1,6 +1,6 @@
-# ansible-collection-tools
+# ansible-tools
 
-Shared tools for developing, validating, signing and publishing Ansible collections.
+Shared tools for Ansible collection development, validation, signing, publishing and credential management.
 
 ## Dependencies
 
@@ -42,7 +42,7 @@ repository-managed client described below.
 It must print only the Galaxy API token on one line and exit nonzero on
 failure. Send prompts to the terminal and diagnostics to stderr.
 For KeePassXC, use a dedicated entry separate from the Ansible Vault password.
-Keep database paths, key files and the client outside the repository.
+Keep personal configuration, database paths, key files and credentials outside the repository.
 
 Test Galaxy authentication from any directory without building or publishing:
 
