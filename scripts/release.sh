@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 
+set +x
 set -euo pipefail
 umask 077
 
@@ -8,13 +9,35 @@ fail() {
     exit 1
 }
 
+authenticate_galaxy() {
+    local client="$HOME/.config/ansible/galaxy-token-client"
+    [[ -x "$client" ]] || fail "Missing executable: $client"
+    galaxy_token="$("$client")" || fail "Galaxy token client failed"
+    [[ -n "$galaxy_token" && "$galaxy_token" != *[[:space:][:cntrl:]]* ]] \
+        || fail "Expected one nonempty Galaxy token"
+
+    # Verify Galaxy authentication:
+    printf 'Authorization: Token %s\n' "$galaxy_token" \
+        | curl -qfsS --max-time 15 -H @- \
+            https://galaxy.ansible.com/api/_ui/v1/me/ \
+        | jq -e '.username == "drew1kun"' >/dev/null \
+        || fail "Galaxy authentication failed"
+
+    echo "Galaxy authentication successful."
+}
+
 # Parse arguments:
 check=false
 
 case "$*" in
+    --check-auth)
+        authenticate_galaxy
+        unset galaxy_token
+        exit 0
+        ;;
     --check) check=true ;;
     '') ;;
-    *) fail "Usage: ansible-collection-release [--check]" ;;
+    *) fail "Usage: ansible-collection-release [--check | --check-auth]" ;;
 esac
 
 # Validate common dependencies:
@@ -49,7 +72,7 @@ fi
 
 if ! "$check"; then
     # Validate release dependencies:
-    for tool in gh gpg vim tar curl jq security; do
+    for tool in gh gpg vim tar curl jq; do
         command -v "$tool" >/dev/null || fail "Missing $tool"
     done
 
@@ -74,22 +97,7 @@ if ! "$check"; then
 
     gh_repo="$(gh repo view --json nameWithOwner --jq .nameWithOwner)"
 
-    # Retrieve Galaxy token from macOS Keychain:
-    galaxy_token="$(/usr/bin/security find-generic-password \
-        -a drew1kun \
-        -s ansible-galaxy-release \
-        -w)" || fail "Unable to retrieve Galaxy token from Keychain"
-
-    [[ -n "$galaxy_token" ]] || fail "Empty Galaxy token"
-
-    # Verify Galaxy authentication:
-    printf 'Authorization: Token %s\n' "$galaxy_token" \
-        | curl -qfsS --max-time 15 -H @- \
-            https://galaxy.ansible.com/api/_ui/v1/me/ \
-        | jq -e '.username == "drew1kun"' >/dev/null \
-        || fail "Galaxy authentication failed"
-
-    echo "Galaxy authentication successful."
+    authenticate_galaxy
 
     # Fetch remote branches and tags:
     git fetch origin --tags

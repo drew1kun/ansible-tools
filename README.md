@@ -15,7 +15,7 @@ Shared tools for developing, validating, signing and publishing Ansible collecti
 - `curl`
 - `tar`
 - Vim
-- macOS Keychain (`security`)
+- Local Galaxy token client (for example, KeePassXC CLI and YubiKey Manager)
 
 ## Installation
 
@@ -36,14 +36,16 @@ Ensure `~/.local/bin` is in your `PATH`.
 
 Configure Git with an OpenPGP signing key and authenticate GitHub CLI.
 
-Store your Ansible Galaxy API token in macOS Keychain:
+Create an executable `~/.config/ansible/galaxy-token-client` with mode 700.
+It must print only the Galaxy API token on one line and exit nonzero on
+failure. Send prompts to the terminal and diagnostics to stderr.
+For KeePassXC, use a dedicated entry separate from the Ansible Vault password.
+Keep database paths, key files and the client outside the repository.
+
+Test Galaxy authentication from any directory without building or publishing:
 
 ```bash
-security add-generic-password \
-    -a drew1kun \
-    -s ansible-galaxy-release \
-    -U \
-    -w
+ansible-collection-release --check-auth
 ```
 
 Configure `ansible.cfg` in each collection repository:
